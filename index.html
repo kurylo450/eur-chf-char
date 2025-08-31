@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8" />
+<title>5s EUR/CHF OTC Demo Chart</title>
+<script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+<style>body{margin:0;background:#0b0d10;color:#e7edf2;font-family:sans-serif}#chart{height:600px}</style>
+</head>
+<body>
+<div id="chart"></div>
+<script>
+const chart = LightweightCharts.createChart(document.getElementById('chart'), {layout:{background:{color:'#0b0d10'},textColor:'#e7edf2'}});
+const candleSeries = chart.addCandlestickSeries({upColor:'#26a69a',downColor:'#ef5350',borderUpColor:'#26a69a',borderDownColor:'#ef5350',wickUpColor:'#26a69a',wickDownColor:'#ef5350'});
+
+let current=null,TF=5;
+function bucketStart(tSec){return Math.floor(tSec/TF)*TF;}
+let price=1.0500;
+setInterval(()=>{
+  const ts=Date.now();
+  const drift=(Math.random()-0.5)*0.001;
+  price=Math.max(0.5,price+drift);
+  const tSec=Math.floor(ts/1000);
+  const start=bucketStart(tSec);
+  if(!current||current.time<start){
+    if(current)candleSeries.update(current);
+    current={time:start,open:price,high:price,low:price,close:price};
+    candleSeries.update(current);
+  } else {
+    current.high=Math.max(current.high,price);
+    current.low=Math.min(current.low,price);
+    current.close=price;
+    candleSeries.update(current);
+  }
+}, 250);
+</script>
+</body>
+</html>
